@@ -4,7 +4,7 @@ const CN = "kwd-d-v1";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 /* T090e: 화면(index.html)도 두 번째부터 기기에서 즉시 열고(3시간 안), 뒤에서 새로 받아 둔다. 3시간이 지났거나 처음이면 네트워크 */
-const HT = "kwd-html-v1", FRESH = 3 * 3600 * 1000;
+const HT = "kwd-html-v2", FRESH = 3 * 3600 * 1000;
 const pkey = u => new Request(u.origin + u.pathname.replace(/index\.html$/, ""));
 const put = async (c, key, r) => c.put(key, new Response(await r.blob(), { headers: { "content-type": "text/html; charset=utf-8", "x-t": String(Date.now()) } }));
 self.addEventListener("message", e => {   // 첫 방문: 화면이 첫 화면을 그린 뒤 알려 주면 그때 한 번 저장(첫 화면 받는 동안 대역폭을 안 씀)
@@ -25,16 +25,18 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.mode === "navigate" && e.request.method === "GET" && u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname)) { e.respondWith(page(e, u)); return; }
   if (e.request.method !== "GET" || u.origin !== location.origin || !/\/d\/[^/]+\.json$/.test(u.pathname) || !u.searchParams.get("v")) return;
+  /* 12/11 PV1: 예전엔 못 찾을 때마다 저장소 열쇠 전부(c.keys(), 1,790개)를 읽고 저장이 끝난 뒤에야 화면에 넘겨
+     첫 방문이 파일 수의 제곱으로 느려졌다(로컬 38초 → 서비스 워커 없이 2초). 같은 파일 이름의 옛 v 만 찾고, 저장은 화면에 넘긴 뒤 한다 */
   e.respondWith((async () => {
     const c = await caches.open(CN);
     const hit = await c.match(e.request);
     if (hit) return hit;
     const r = await fetch(e.request);
-    if (r.ok) {
-      const old = (await c.keys()).filter(k => new URL(k.url).pathname === u.pathname);
-      await Promise.all(old.map(k => c.delete(k)));
-      await c.put(e.request, r.clone());
-    }
+    if (r.ok) { const rc = r.clone(); e.waitUntil((async () => {
+      const old = await c.keys(u.origin + u.pathname, { ignoreSearch: true });
+      await Promise.all(old.filter(k => k.url !== e.request.url).map(k => c.delete(k)));
+      await c.put(e.request, rc);
+    })().catch(() => {})); }
     return r;
   })());
 });
