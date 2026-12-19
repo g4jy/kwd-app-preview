@@ -416,13 +416,13 @@ const langQuick=()=>`<button class="icon" data-a="langQuick" aria-label="${S.set
 const hubUrl=()=>{if(!STU)return"";let r="";try{r=sessionStorage.getItem("kwd.hub")||""}catch(e){}
   if(!r&&/^https:\/\/g4jy\.github\.io\/kwd-homework\//.test(document.referrer||"")){r=document.referrer;try{sessionStorage.setItem("kwd.hub",r)}catch(e){}}
   if(r)return r;const m=new URLSearchParams(location.search).get("m");return m&&/^[a-z0-9]{8,40}$/.test(m)?"https://g4jy.github.io/kwd-homework/me.html?k="+m:""};
-const hubBtn=()=>{const u=hubUrl();return u?`<a class="icon" href="${esc(u)}" aria-label="${S.settings.lang==="en"?"Back to homework":"과제로 돌아가기"}" style="text-decoration:none;font-size:var(--fs-s,14px);font-weight:700;display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 10px;color:var(--muted)">${S.settings.lang==="en"?"Homework":"과제"}</a>`:""};
+const hubBtn=()=>{const u=hubUrl();return u?`<a class="icon" href="${esc(u)}" aria-label="${S.settings.lang==="en"?"Back to homework":"과제로 돌아가기"}" style="text-decoration:none;font-size:var(--fs-s,14px);font-weight:700;display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 8px;color:var(--muted)">${S.settings.lang==="en"?"Homework":"과제"}</a>`:""};
 const homeTop=()=>{const nw=S.inbox.some(m=>m.isNew);return`${hubBtn()}<span style="flex:1"></span>${langQuick()}<button class="icon bell ${nw?"on":""}" data-a="inbox" aria-label="알림${nw?" (새 알림 있음)":""}">🔔</button><button class="icon" data-a="menu" aria-label="메뉴">☰</button>`};
 /* pronunciation line: dictionary pronunciation first (krdict), then auto; romanization optional */
 function pronLine(n){const st=S.settings,base=ans(n),pr=n.dict_pron||n.pron;const bits=[];
   if(st.showPron&&pr&&pr!==base)bits.push(`[${esc(pr)}]`);if(st.showRoman&&n.roman)bits.push(esc(n.roman));
   const why=st.showPron&&n.pron_why?` <button class="link why-btn" data-a="why" data-id="${n.id}" aria-expanded="${S.why===n.id}" aria-label="발음이 왜 다른지 보기">${t(1,"왜?","why?")}</button>`:"";
-  return bits.length?`<p class="center s muted" style="margin:-6px 0 0" data-pron>${bits.join(" · ")}${why}</p>${S.why===n.id?whyPanel(n):""}`:""}
+  return bits.length?`<p class="center s muted" style="margin:-8px 0 0" data-pron>${bits.join(" · ")}${why}</p>${S.why===n.id?whyPanel(n):""}`:""}
 /* ---- '왜?' panel: spelled jamo → spoken jamo. Data: note.pron_why = {ch:[[syllable, slot c|v|f, rule, moveTo]], rules, long} from scripts/pron_rules.py */
 const RULES=DATA.pron_rules||{};
 const jamoOf=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<11172?[CHO_[Math.floor(c/588)],JUNG_[Math.floor(c%588/28)],JONG_[c%28]]:null};
@@ -452,15 +452,15 @@ function runWhy(){const box=$("#why");if(!box||!box.querySelector(".stage"))retu
 /* T125 구분 꼬리표: 같은 영어 뜻을 가진 말을 가르는 회색 한 줄(curriculum disambig_v1), 뒷면엔 최소 쌍 예문·다른 뜻 */
 const litSegs=L=>L.map(x=>`<span class="lseg${x.role==="p"?" lp":""}" data-a="litSeg" role="button" tabindex="0"><span class="lk">${esc(x.ko)}</span><span class="le">${esc(x.en)}</span></span>`).join("");
 const litBox=L=>{if(!L||!L.length)return"";const open=S.settings.litOpen!==false;return`<div class="lit"><button class="link xs" data-a="litToggle" aria-expanded="${open}">${t(2,"낱말 뜻(직역)","Word by word")} ${open?"▴":"▾"}</button>${open?`<div class="lrow">${litSegs(L)}</div>`:""}</div>`};
-const peLine=(n,ax)=>{const q=n.t90||{};const a=[];if(q.pe)a.push(q.pe);if(ax&&q.amb&&q.ax)a.push(`“${esc(q.ax)}”`);return a.length?`<p class="center xs muted" style="margin:2px 0 0">${a.join(" · ")}</p>`:""};
+const peLine=(n,ax)=>{const q=n.t90||{};const a=[];if(q.pe)a.push(q.pe);if(ax&&q.amb&&q.ax)a.push(`“${esc(q.ax)}”`);return a.length?`<p class="center xs muted" style="margin:4px 0 0">${a.join(" · ")}</p>`:""};
 const fixTag=n=>{const q=n.t90||{};if(!q.f)return"";const h=Array.isArray(q.h)?q.h.map(x=>x.en).join(" · "):(q.h||"");return`<div class="center" style="margin:4px 0 0"><span class="tag">${t(2,"표현","Expression")}</span>${q.w?` <span class="xs muted">${esc(q.w)}</span>`:""}${h?`<p class="xs muted" style="margin:4px 0 0">${t(2,"직역","Literal")}: ${esc(h)}</p>`:""}</div>`};
-const patTag=n=>n.pos==="문형"?`<p class="center xs muted" style="margin:-6px 0 0">${t(2,"문형","Pattern")}</p>`:"";
-const disTag=n=>n.dis&&n.dis.h?`<p class="center xs muted dis-tag" style="margin:-6px 0 0">${esc(n.dis.h)}</p>`:"";
+const patTag=n=>n.pos==="문형"?`<p class="center xs muted" style="margin:-8px 0 0">${t(2,"문형","Pattern")}</p>`:"";
+const disTag=n=>n.dis&&n.dis.h?`<p class="center xs muted dis-tag" style="margin:-8px 0 0">${esc(n.dis.h)}</p>`:"";
 function disCard(n){const d=n.dis;if(!d)return"";const p=d.p,x=d.x||[];
   return`<div class="card s dis-card"><b>${t(2,"비슷한 말과 뭐가 달라요?","How is it different?")}</b>${d.g.map((k,i)=>`<span class="xs muted"><b>${esc(k)}</b>${d.gh&&d.gh[i]?` — ${esc(d.gh[i])}`:""}</span>`).join("")}${p?`<div class="ex">${esc(p.s)}<div>${esc(p.o)}</div><div class="s muted">${esc(p.n)}</div></div>`:""}${x.map(o=>`<span class="xs muted">${t(2,"다른 뜻","Other meaning")}: ${esc(o.en)}${o.ko?` · ${esc(o.ko)}`:""}</span>`).join("")}</div>`}
 /* T090e: yo 칸이 빈 노트 6개는 DB 표제어로 이은 해요형(DATA.yoByKo)을 쓴다 */
 const yoOf=n=>{const y=(n.yo||"").trim();if(y)return[y,(DATA.yoSound||{})[y]||""];const b=(DATA.yoByKo||{})[n.ko];return b?[b[0],b[1]]:["",""]};
-const yoSnd=n=>`<button class="icon sm" data-a="sound" data-y="${esc(yoOf(n)[1])}" aria-label="${t(2,"해요형 듣기","Hear the 해요 form")}" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;padding:0;font-size:16px;margin:0 0 0 6px;vertical-align:middle">🔈</button>`;
+const yoSnd=n=>`<button class="icon sm" data-a="sound" data-y="${esc(yoOf(n)[1])}" aria-label="${t(2,"해요형 듣기","Hear the 해요 form")}" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;padding:0;font-size:16px;margin:0 0 0 8px;vertical-align:middle">🔈</button>`;
 const wordHead=n=>`<div class="word">${esc(n.ko)}</div>${yoOf(n)[0]&&yoOf(n)[0]!==n.ko?`<p class="center muted" style="margin:-8px 0 0">${esc(yoOf(n)[0])}${yoSnd(n)}</p>`:""}${pronLine(n)}<div class="mean">${esc(n.en)}</div>${peLine(n,1)}${fixTag(n)}${patTag(n)}${disTag(n)}${sound(n)}`;
 const hasExplain=n=>!!(n.explain||n.video_url||(n.phrases||[]).length);
 
@@ -503,9 +503,9 @@ V.home=()=>{const p=plan(),d=p.due.length,n=p.fresh.length,s=curSet();const fres
     html:`<div class="fill"></div><div class="hero center">${t(2,"오늘 복습할 단어가 없어요","Nothing to review today")}</div><p class="center muted" style="margin:0">${t(3,"단어장에서 새 세트를 골라 보세요","Pick a new set in your word list")}</p><div class="fill"></div>`,
     foot:`<button class="btn" data-a="nav" data-to="vocab">${t(1,"단어장","Word list")}</button>${examLink()}${pcLink()}`};
   return{top:homeTop(),
-  html:`<div class="fill" style="flex:2"></div><p class="center" style="margin:0;font-size:var(--fs-l);font-weight:700;color:var(--accent)">${t(2,"오늘 공부","Today")}</p><div class="hero center" style="font-size:96px;line-height:1;letter-spacing:-.02em;margin:-2px 0 6px">${minutes(d,n)}${t(1,"분"," min")}</div>
+  html:`<div class="fill" style="flex:2"></div><p class="center" style="margin:0;font-size:var(--fs-l);font-weight:700;color:var(--accent)">${t(2,"오늘 공부","Today")}</p><div class="hero center" style="font-size:96px;line-height:1;letter-spacing:-.02em;margin:-4px 0 8px">${minutes(d,n)}${t(1,"분"," min")}</div>
    <p class="center" style="margin:0;font-size:19px;font-weight:500">${t(2,`단어 ${d+n}개`,`${d+n} words`)}${fresh?` · ${t(2,"새 세트","new set")} '${esc(s.name_ko)}'`:n?t(2,` · 새 단어 ${n}개 포함`,` · ${n} new`):""}</p>
-   <p class="center xs muted" style="margin:-6px 0 0">${t(3,"하나만 해도 오늘 출석이에요","Even one word counts for today")}</p>${homeStreak()}${homeRb()}<div class="fill" style="flex:3"></div>`,
+   <p class="center xs muted" style="margin:-8px 0 0">${t(3,"하나만 해도 오늘 출석이에요","Even one word counts for today")}</p>${homeStreak()}${homeRb()}<div class="fill" style="flex:3"></div>`,
   foot:`<button class="btn pri" data-a="startToday">${t(1,"시작","Start")}</button>${examLink()}${rndLink()}${pcLink()}${hgLink()}`}};
 
 /* 4 질문 */
@@ -662,7 +662,7 @@ V.examr=()=>{const r=S.xr.res,E=S.exam,pc=Math.round(r.acc*100),ok=r.words.filte
   ${r.unrel?`<p class="center s muted" style="margin:0">${t(2,"없는 말을 있다고 한 게 많아서, 쓰기 문제만 점수로 셌어요","You called many made-up words real, so only the typing questions were scored")}</p>`:""}
   ${cut?`<p class="center s" style="margin:0">${t(2,`정답률이 70% 아래라서 새 단어를 하루 ${cut}개로 줄였어요. 다음 시험에서 올라가면 돌아와요`,`Below 70%, so new words are now ${cut} a day until your next test`)}</p>`:""}
   ${fg.length?`<p class="center s muted" style="margin:0">${t(2,`잊은 단어 ${fg.length}개는 앞으로 복습 맨 앞에 나와요`,`${fg.length} forgotten words come first in your reviews`)}</p>
-  <div class="rows" data-act="exam-forgot">${fg.map(w=>`<div class="row" style="padding:10px 16px;min-height:48px"><b lang="ko">${esc(NOTES[w.id].ko)}</b><span class="muted" style="margin-left:auto;text-align:right">${esc(NOTES[w.id].en)}</span></div>`).join("")}</div>`:`<p class="center s muted" style="margin:0">${t(2,"잊은 단어가 없어요","No forgotten words")}</p>`}`,
+  <div class="rows" data-act="exam-forgot">${fg.map(w=>`<div class="row" style="padding:8px 16px;min-height:48px"><b lang="ko">${esc(NOTES[w.id].ko)}</b><span class="muted" style="margin-left:auto;text-align:right">${esc(NOTES[w.id].en)}</span></div>`).join("")}</div>`:`<p class="center s muted" style="margin:0">${t(2,"잊은 단어가 없어요","No forgotten words")}</p>`}`,
   foot:`<button class="btn pri" data-a="examDone">${t(1,"끝","Done")}</button>`}};
 function examFinish(){const x=S.xr,res=exScore(x.items,x.ans),now=Date.now();
   const fg=exApply(S.exam,res,exLearned().length,now);
@@ -809,12 +809,12 @@ const emptyMsg=()=>`<p class="center muted">${t(2,"아직 여기에 단어가 �
 function vocabWords(v,list){const f=S.vf,ids=vocabList(),why=[f.a,f.b].filter(k=>CHIP[k]).map(k=>t(3,CHIP[k][4],CHIP[k][5])).join(" ");
   if(v===1){ /* A. chip row that turns into a second level (Spotify) */
     return{body:`${chipRow()}<div class="listhead"><span class="s"><b>${t(2,`단어 ${ids.length}개`,`${ids.length} words`)}</b></span>${sortLink()}</div>
-      ${why?`<p class="xs muted" style="margin:-6px 0 0" data-why>${why}</p>`:""}${list(ids)||emptyMsg()}`,foot:studyFoot(ids)}}
+      ${why?`<p class="xs muted" style="margin:-8px 0 0" data-why>${why}</p>`:""}${list(ids)||emptyMsg()}`,foot:studyFoot(ids)}}
   if(v===2){ /* B. text tabs for how well I know it + one "모아 보기" menu */
     const tabs=[["","전체","All"],...KNOW.map(x=>[x[0],x[1],x[2]])];const kn=KNOW.some(x=>x[0]===f.a)?f.a:"";const col=COLS.find(x=>x[0]===f.b||x[0]===f.a&&!kn);
     return{body:`<div class="tabs" role="tablist">${tabs.map(([k,ko,en])=>`<button role="tab" data-a="v2tab" data-v="${k}" aria-selected="${kn===k}">${t(1,ko,en)}</button>`).join("")}</div>
       <div class="listhead"><button class="link s" data-a="v2col" aria-label="모아 보기">${col?`<b>${t(1,col[1],col[2])}</b> ✕`:t(2,"모아 보기 ⌄","Collections ⌄")}</button><span class="xs muted">${t(2,`${ids.length}개`,`${ids.length}`)}</span>${sortLink()}</div>
-      ${why?`<p class="xs muted" style="margin:-6px 0 0" data-why>${why}</p>`:""}${list(ids)||emptyMsg()}`,foot:studyFoot(ids)}}
+      ${why?`<p class="xs muted" style="margin:-8px 0 0" data-why>${why}</p>`:""}${list(ids)||emptyMsg()}`,foot:studyFoot(ids)}}
   if(v===3){ /* C. smart-list cards first (Apple Reminders), tap one → its list */
     if(!f.a){const card=k=>`<button class="slcard" data-a="v3open" data-v="${k}"><span class="slnum">${KCNT(k)}</span><b>${t(1,CHIP[k][1],CHIP[k][2])}</b><span class="xs muted">${t(3,CHIP[k][4],CHIP[k][5])}</span></button>`;
       return{body:`<div class="slgrid">${["weak","known","use","star"].map(card).join("")}</div>
@@ -826,7 +826,7 @@ function vocabWords(v,list){const f=S.vf,ids=vocabList(),why=[f.a,f.b].filter(k=
   /* D. one title menu: "전체 단어 ⌄" opens a sheet with every list explained */
   const title=f.a?t(1,CHIP[f.a][1],CHIP[f.a][2]):t(2,"배운 단어 전부","All words");
   return{body:`<div class="listhead"><button class="titlemenu" data-a="v4menu" aria-haspopup="dialog">${title} <span class="muted">${ids.length}</span> ⌄</button>${sortLink()}</div>
-    ${why?`<p class="xs muted" style="margin:-6px 0 0" data-why>${why}</p>`:""}${list(ids)||emptyMsg()}`,foot:studyFoot(ids)}}
+    ${why?`<p class="xs muted" style="margin:-8px 0 0" data-why>${why}</p>`:""}${list(ids)||emptyMsg()}`,foot:studyFoot(ids)}}
 /* T112: 확장 세트는 챕터 아래 — 그 챕터 마지막 세트 줄 바로 밑에 "N장 더 배우기" 줄(접었다 펴기, 지금 챕터만 기본으로 열림) */
 function xpAfter(s,next,done){const no=chNo(s.id),xs=no&&(XP_BY[no]||[]).filter(x=>!x.hidden);if(!xs||!xs.length||done.has(no)||(next&&chNo(next.id)===no))return"";done.add(no);
   /* T088: 한 목록 체계 — 챕터 확장 세트는 기본 세트 줄과 같은 모양으로 바로 이어서(번호만 이어짐, '더 배우기' 머리글 없음) */
@@ -922,7 +922,7 @@ function sceneBlock(s,quiz){const sc=SCENES[s.id];if(!sc)return"";const open=S.s
    ${!quiz&&open&&sc.spots.some(x=>x.id===open)?(()=>{const sp=sc.spots.find(x=>x.id===open),n=NOTES[open];return`<button class="minicard" style="left:${Math.min(Math.max(sp.x,22),78)}%;top:${sp.y>55?sp.y-30:sp.y+9}%" data-a="detail" data-id="${open}"><b>${esc(n.ko)}</b>${n.pron&&n.pron!==ans(n)?`<span class="xs muted">[${esc(n.pron)}]</span>`:""}<span class="xs muted">${t(2,"눌러서 뜻·설명 보기","tap for meaning")} ›</span></button>`})():""}</div>`}
 V.sceneQuiz=(p)=>{const s=anySet(p.set),sc=SCENES[s.id],q=S.sceneQuiz;const n=NOTES[q.order[q.i]];
   return{top:`<button class="icon" data-a="sceneQuit" aria-label="그만하기">✕</button><div class="prog"><i style="width:${Math.round(100*q.i/q.order.length)}%"></i></div><span style="width:48px"></span>`,
-  html:`<p class="center" style="margin:6px 0 0;font-size:var(--fs-l)"><b>${esc(n.ko)}</b>${t(2,`${josa(n.ko,"은","는")} 어디 있어요?`," — where is it?")}</p>${sound(n)}
+  html:`<p class="center" style="margin:8px 0 0;font-size:var(--fs-l)"><b>${esc(n.ko)}</b>${t(2,`${josa(n.ko,"은","는")} 어디 있어요?`," — where is it?")}</p>${sound(n)}
    ${sceneBlock(s,true)}${q.picked?`<div class="res ${q.ok?"ok":"bad"}">${q.ok?t(1,"맞았어요","Correct"):t(2,"여기예요 · 조금 뒤에 다시 물어볼게요","It's here · asked again soon")}</div>`:`<p class="center xs muted" style="margin:0">${t(3,"그림에서 눌러 보세요","Tap it in the picture")}</p>`}`,
   foot:q.picked?`<button class="btn pri" data-a="sceneNext">${t(1,"다음","Next")}</button>`:""}};
 V.set=(p)=>{const s=anySet(p.set);const started=s.word_ids.some(id=>S.stage[id]);
@@ -930,7 +930,7 @@ V.set=(p)=>{const s=anySet(p.set);const started=s.word_ids.some(id=>S.stage[id])
     `<p class="muted s" style="margin:0">${esc(s.step_name)} · ${t(2,`단어 ${s.word_ids.length}개`,`${s.word_ids.length} words`)} · ${!started?t(2,"아직 시작 안 했어요","not started"):setPct(s)>=80?t(2,"다 외웠어요 · 다음 세트가 열렸어요","done · next set is open"):t(3,`${setPct(s)}% 외웠어요 · 80%가 되면 다음 세트가 열려요`,`${setPct(s)}% learned · next set opens at 80%`)}</p>`;
   const sc=SCENES[s.id],quizReady=sc&&sc.spots.filter(x=>S.stage[x.id]>=1).length>=3;
   const pats=(s.pattern_ids||[]).map(id=>NOTES[id]).filter(Boolean);   // 문형: not flashcards, one line only (teacher 10-19)
-  const patLine=pats.length?`<p class="muted s" style="margin:6px 0 0">${t(2,"이 세트에 나오는 말","In this set")}: ${pats.map(n=>esc(n.ko)).join(" · ")}</p>`:"";
+  const patLine=pats.length?`<p class="muted s" style="margin:8px 0 0">${t(2,"이 세트에 나오는 말","In this set")}: ${pats.map(n=>esc(n.ko)).join(" · ")}</p>`:"";
   return{top:`${backBtn}<h1>${esc(s.name_ko)}</h1>`,
   html:`${head}${patLine}${rbRow(s)}${sc?`${sceneBlock(s,false)}<div class="listhead"><span class="xs muted">${t(3,"점을 누르면 단어가 나와요","Tap a dot to see the word")}</span>${quizReady?`<button class="link s" data-a="sceneQuizStart" data-set="${s.id}">${t(2,"그림 퀴즈","Picture quiz")} ›</button>`:""}</div>`:""}<div class="rows">${s.word_ids.map(wordRow).join("")}</div>`,
   foot:s.word_ids.length?`<button class="btn pri" data-a="setStudy" data-set="${s.id}">${t(1,"이 단어들 공부하기","Study these words")}</button>`:""}};
@@ -942,7 +942,7 @@ function rdBadge(s){const rb=S.rb[s.id],n=rdone(s.id),g=goal();
   if(rb)return`<span class="rd live">${t(2,"회독 중","In progress")}</span>`;
   return n?`<span class="rd${n>=g?" met":""}">${n>=g?"✓ ":""}${n}/${g} ${t(1,"회독","Round")}</span>`:""}
 function rbRow(s){if(!s.word_ids.length)return"";const live=S.rb[s.id],left=S.rleft[s.id];
-  return`<div class="rows"><button data-a="rOpen" data-set="${s.id}"><span class="grow">${live?t(2,"회독 이어서","Continue the round"):t(2,"회독 시작","Start a round")} <span class="s muted">${t(3,"세트를 한 번 훑어요","Go through the whole set once")}</span></span>${rdBadge(s)}<span class="chev" aria-hidden="true">›</span></button></div>${left?`<p class="xs muted" style="margin:-6px 4px 0">${t(2,`지난 회독에서 남긴 단어 ${left}개`,`${left} words left from the last round`)}</p>`:""}`}
+  return`<div class="rows"><button data-a="rOpen" data-set="${s.id}"><span class="grow">${live?t(2,"회독 이어서","Continue the round"):t(2,"회독 시작","Start a round")} <span class="s muted">${t(3,"세트를 한 번 훑어요","Go through the whole set once")}</span></span>${rdBadge(s)}<span class="chev" aria-hidden="true">›</span></button></div>${left?`<p class="xs muted" style="margin:-8px 4px 0">${t(2,`지난 회독에서 남긴 단어 ${left}개`,`${left} words left from the last round`)}</p>`:""}`}
 function homeRb(){const lk=(txt,id)=>`<div class="rows"><button data-a="rOpen" data-set="${id}"><span class="grow">${txt}</span><span class="chev" aria-hidden="true">›</span></button></div>`;
   const live=Object.keys(S.rb)[0];
   if(live){const rb=S.rb[live],s=anySet(live);return lk(`${t(2,"이어서","Continue")} · ${esc(s.name_ko)} <span class="s muted">${t(2,`${rb.pass+1}번째 반복 · ${rb.queue.length-rb.idx}개 남음`,`Pass ${rb.pass+1} · ${rb.queue.length-rb.idx} left`)}</span>`,live)}
@@ -962,7 +962,7 @@ V.rb=(p)=>{const id=p.set,s=anySet(id),rb=S.rb[id];
       <p class="center xs muted" style="margin:0">${t(2,`목표 ${goal()}회독`,`Goal: ${goal()} ${goal()>1?"rounds":"round"}`)}</p><div class="fill"></div>`,
     foot:`<button class="btn pri" data-a="rGo" data-set="${id}">${started?t(1,"이어서","Continue"):t(2,`${rb.n}회독 시작`,`Start round ${rb.n}`)}</button>`}}
   if(rb.view==="card"){const n=NOTES[rb.queue[rb.idx]],pct=Math.round(100*rb.idx/rb.queue.length);
-    return{top:`<button class="icon" data-a="rStop" data-set="${id}" aria-label="${t(1,"그만하기","Stop")}">✕</button><div class="prog" aria-label="${pct}%"><i style="width:${pct}%"></i></div><span class="s muted" style="min-width:48px;text-align:right;padding-right:6px">${rb.idx+1}/${rb.queue.length}</span>`,
+    return{top:`<button class="icon" data-a="rStop" data-set="${id}" aria-label="${t(1,"그만하기","Stop")}">✕</button><div class="prog" aria-label="${pct}%"><i style="width:${pct}%"></i></div><span class="s muted" style="min-width:48px;text-align:right;padding-right:8px">${rb.idx+1}/${rb.queue.length}</span>`,
     html:`<p class="center xs muted" style="margin:8px 0 0">${rb.n} ${rn} · ${t(2,`${rb.pass+1}번째 반복`,`Pass ${rb.pass+1}`)}</p><div class="fill"></div>
       ${rb.shown?`<div class="rpop">${wordHead(n)}</div>`:`<div class="word">${esc(n.ko)}</div><div class="mean muted" aria-hidden="true">&nbsp;</div>`}<div class="fill"></div>`,
     foot:rb.shown?`<div class="pair"><button class="btn bad" data-a="rMiss" data-set="${id}">${t(1,"몰랐어요","Didn't know")}</button><button class="btn ok" data-a="rKnow" data-set="${id}">${t(1,"알았어요","Knew it")}</button></div>`:`<button class="btn pri" data-a="rShow" data-set="${id}">${t(1,"뜻 보기","Show meaning")}</button>`}}
@@ -1032,15 +1032,15 @@ V.settings=()=>{const st=S.settings,ln=LANGS.find(x=>x[0]===st.lang);
    <div class="glabel">${t(2,"공부","Study")}</div>
    <div class="glist">${goRow("langSet",t(2,"🌐 언어","🌐 Language"),esc(st.base==="ko"?"한국어":langName(st.lang)))}${goRow("perDaySet",t(2,"공부 방식","How I study"),t(2,`새 단어 ${st.newPerDay}개 · ${st.flashOnly?"플래시카드":"여러 유형"}`,`${st.newPerDay} new · ${st.flashOnly?"flashcards":"mixed"}`))}</div>
    <div class="glabel">${t(2,"화면 · 소리","Display · sound")}</div>
-   <div class="glist">${swRow("sp",t(2,"발음 보기 [익따]","Show pronunciation [익따]"),st.showPron)}${swRow("sr",t(2,"로마자 보기 (ikda)","Show romanization (ikda)"),st.showRoman)}${swRow("ap",t(2,"소리 자동 재생","Play sound automatically"),st.autoplay)}<label class="grow-row" for="rt" style="gap:12px"><span class="fill">${t(2,"재생 속도","Playback speed")}</span><input type="range" id="rt" min="0.5" max="2" step="0.1" value="${+st.rate||1}" style="width:120px;accent-color:var(--primary,#2f6f4f)" aria-label="${t(2,"재생 속도","Playback speed")}"><b id="rtv" style="min-width:40px;text-align:right;font-size:var(--fs-s,14px)">${(+st.rate||1).toFixed(1)}×</b></label></div>
+   <div class="glist">${swRow("sp",t(2,"발음 보기 [익따]","Show pronunciation [익따]"),st.showPron)}${swRow("sr",t(2,"로마자 보기 (ikda)","Show romanization (ikda)"),st.showRoman)}${swRow("ap",t(2,"소리 자동 재생","Play sound automatically"),st.autoplay)}<label class="grow-row" for="rt" style="gap:16px"><span class="fill">${t(2,"재생 속도","Playback speed")}</span><input type="range" id="rt" min="0.5" max="2" step="0.1" value="${+st.rate||1}" style="width:120px;accent-color:var(--primary,#2f6f4f)" aria-label="${t(2,"재생 속도","Playback speed")}"><b id="rtv" style="min-width:40px;text-align:right;font-size:var(--fs-s,14px)">${(+st.rate||1).toFixed(1)}×</b></label></div>
    <p class="gfoot">${t(3,"로마자는 한글이 익숙해지면 끄는 게 좋아요.","Turn romanization off once Hangul feels easy.")}</p>
    <div class="glabel">${t(2,"알림 · 위젯","Notifications · widget")}</div>
    <div class="glist">${swRow("non",t(2,"아침 단어 알림","Morning word"),st.notiOn)}
     ${st.notiOn?`<label class="grow-row" for="nt"><span class="fill">${t(2,"시간","Time")}</span><input type="time" id="nt" class="timepill" value="${st.notiTime}"></label>`:""}
     ${st.notiOn&&pushState()==="default"?`<button class="grow-row" data-a="pushAsk"><span class="fill">${t(2,"이 기기 알림 허용","Allow alerts on this device")}</span><span class="val">${t(2,"요청하기","Ask")}</span></button>`:""}
     ${goRow("widgetSet",t(2,"위젯","Widget"),`${st.widgetMeaning?t(2,"뜻도","+ meaning"):t(2,"단어만","word only")} · ${hourName(st.sleepTo)}~${hourName(st.sleepFrom)}`)}</div>
-   ${DATA.phoneAppUrl?`<div class="glist" style="margin-top:22px"><a class="grow-row" href="${esc(DATA.phoneAppUrl)}" target="_blank" rel="noopener"><span class="fill">${t(2,"폰 앱 원하면 신청","Want a phone app? Sign up")}</span><span class="chev" aria-hidden="true">›</span></a></div>`:""}
-   <div class="glist" style="margin-top:22px">${goRow("backupNote",t(2,"기록 백업","Back up"),"")}<button class="grow-row danger" data-a="logout"><span class="fill">${t(2,"로그아웃","Log out")}</span></button></div>
+   ${DATA.phoneAppUrl?`<div class="glist" style="margin-top:24px"><a class="grow-row" href="${esc(DATA.phoneAppUrl)}" target="_blank" rel="noopener"><span class="fill">${t(2,"폰 앱 원하면 신청","Want a phone app? Sign up")}</span><span class="chev" aria-hidden="true">›</span></a></div>`:""}
+   <div class="glist" style="margin-top:24px">${goRow("backupNote",t(2,"기록 백업","Back up"),"")}<button class="grow-row danger" data-a="logout"><span class="fill">${t(2,"로그아웃","Log out")}</span></button></div>
    </div>`,
   after:()=>{const b=(id,k,f,re=true)=>{const el=$(id);el&&el.addEventListener("change",()=>{st[k]=f(el);log(`setting:${k}=${st[k]}`);if(re){const y=$("#screen").scrollTop;render();$("#screen").scrollTop=y}})};
     b("#non","notiOn",x=>x.checked);b("#nt","notiTime",x=>x.value,false);b("#ap","autoplay",x=>x.checked,false);b("#sp","showPron",x=>x.checked);b("#sr","showRoman",x=>x.checked);const rt=$("#rt");rt&&rt.addEventListener("input",()=>{st.rate=Math.round(rt.value*10)/10;$("#rtv").textContent=st.rate.toFixed(1)+"×";if(AUD.au)setRate(AUD.au)});rt&&rt.addEventListener("change",()=>{log("setting:rate="+st.rate)})}}};
@@ -1218,17 +1218,17 @@ const SHEETS={
     ${S.plan==="life"?fortune():""}<div class="rows">${HG_ON?`<button data-a="nav" data-to="hg">${t(2,"한글 연습","Hangul practice")}</button>`:""}<button data-a="nav" data-to="vocab">${t(2,"단어장","Words")}</button>${PC_ON?`<button data-a="nav" data-to="pc">${t(2,"표현","Expressions")}</button>`:""}<button data-a="nav" data-to="progress">${t(2,"내 공부","My progress")}</button><button data-a="nav" data-to="inbox">${t(2,"알림","Notifications")}</button><button data-a="nav" data-to="settings">${t(2,"설정","Settings")}</button>
       <button data-a="nav" data-to="plus">${isPlus()?`★ ${t(2,"플러스 회원","Plus member")}`:`★ ${t(2,"플러스","Plus")} <span class="xs muted" style="margin-left:auto">${t(2,`월 $${PRICE.month}`,`$${PRICE.month}/mo`)}</span>`}</button>
       <button data-a="community">💬 ${t(2,"커뮤니티","Community")} <span class="xs muted" style="margin-left:auto">${plusTag()} · ${t(2,"곧 나와요","soon")}</span></button></div>
-    <button class="link" data-a="closeSheet" style="margin-top:6px">${t(1,"닫기","Close")}</button></div></div>`,
+    <button class="link" data-a="closeSheet" style="margin-top:8px">${t(1,"닫기","Close")}</button></div></div>`,
   hello:()=>`<div class="sheet-bg" data-a="closeSheet"><div class="sheet" role="dialog" aria-label="Hello" data-stop data-hello>
-    <h2 style="margin:6px 0 4px">${t(2,"안녕하세요! 단어 카드에 오신 걸 환영해요.","Hi! Welcome to your word cards.")}</h2>
-    <p class="s muted" style="margin:0 0 10px">${t(2,"화면은 영어로 시작해요. 설정 → 언어에서 한국어를 더 쓸 수 있어요.","The screen is in English. You can use more Korean in Settings → Language.")}</p>
+    <h2 style="margin:8px 0 4px">${t(2,"안녕하세요! 단어 카드에 오신 걸 환영해요.","Hi! Welcome to your word cards.")}</h2>
+    <p class="s muted" style="margin:0 0 8px">${t(2,"화면은 영어로 시작해요. 설정 → 언어에서 한국어를 더 쓸 수 있어요.","The screen is in English. You can use more Korean in Settings → Language.")}</p>
     <button class="btn pri" data-a="closeSheet" data-hello-ok>${t(1,"알겠어요","Got it")}</button>
-    <button class="link" data-a="helloLang" style="margin-top:6px">${t(1,"설정할게요","Set language")}</button></div></div>`,
+    <button class="link" data-a="helloLang" style="margin-top:8px">${t(1,"설정할게요","Set language")}</button></div></div>`,
   addMenu:()=>`<div class="sheet-bg" data-a="closeSheet"><div class="sheet" role="dialog" aria-label="단어 넣기" data-stop>
     <div class="rows"><button data-a="addOne">${t(2,"한 단어 넣기","Add one word")}<span class="xs muted" style="margin-left:auto">${t(2,"혼자 찾은 단어","found it myself")}</span></button>
     <button data-a="addMany">${t(2,"여러 개 넣기","Add many")}<span class="xs muted" style="margin-left:auto">${t(2,"붙여넣기 · 파일","paste · file")}</span></button>
     <button data-a="ask">${t(2,"선생님께 부탁하기","Ask the teacher")}<span class="xs" style="margin-left:auto">${plusTag()}</span></button></div>
-    <button class="link" data-a="closeSheet" style="margin-top:6px">${t(1,"닫기","Close")}</button></div></div>`,
+    <button class="link" data-a="closeSheet" style="margin-top:8px">${t(1,"닫기","Close")}</button></div></div>`,
   exAll:()=>{const n=NOTES[S.params.id]||NOTES[cur()?.id];const all=[...n.examples.map(e=>({h:hl(e),en:e.en,src:e.src||""})),...(n.dict_examples||[]).map(x=>({h:esc(x.ko),en:x.en||"",src:x.src||t(2,"사전","dictionary")}))];
     return`<div class="sheet-bg" data-a="closeSheet"><div class="sheet" role="dialog" aria-label="예문 전부" data-stop style="max-height:80%;overflow:auto">
     <div class="sheet-head"><b>${t(2,"예문","Examples")} ${all.length}</b><button class="link" data-a="closeSheet">${t(1,"닫기","Close")}</button></div>
@@ -1248,7 +1248,7 @@ const SHEETS={
   noteMenu:()=>{const id=S.params.id;return`<div class="sheet-bg" data-a="closeSheet"><div class="sheet" role="dialog" aria-label="단어 메뉴" data-stop>
     <div class="rows"><button data-a="pause" data-id="${id}">${S.paused[id]?t(2,"다시 복습하기","Review again"):t(2,"복습에서 빼기 (이미 잘 아는 단어)","Remove from reviews (I know it well)")}</button>
     <button data-a="memo" data-id="${id}">${t(1,"메모","Note")}</button><button data-a="write" data-id="${id}">${t(2,"이 단어로 문장 써보기","Write a sentence")}</button></div>
-    <button class="link" data-a="closeSheet" style="margin-top:6px">${t(1,"닫기","Close")}</button></div></div>`},
+    <button class="link" data-a="closeSheet" style="margin-top:8px">${t(1,"닫기","Close")}</button></div></div>`},
   memo:()=>{const id=S.params.id;return`<div class="sheet-bg" data-a="memoCancel"><div class="sheet" role="dialog" aria-label="메모" data-stop>
     <div class="sheet-head"><button class="link" data-a="memoCancel">${t(1,"취소","Cancel")}</button><b>${t(2,"내 메모","My note")}</b><button class="link strong" data-a="memoSave" data-id="${id}" disabled>${t(1,"저장","Save")}</button></div>
     ${S.memoConfirm?`<div class="res warn" style="display:flex;gap:8px;align-items:center;justify-content:space-between">${t(2,"쓴 내용을 버릴까요?","Discard your changes?")}<span><button class="link" data-a="memoDiscard">${t(1,"버리기","Discard")}</button><button class="link strong" data-a="memoKeep">${t(1,"계속 쓰기","Keep writing")}</button></span></div>`:""}
